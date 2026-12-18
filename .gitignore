@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+!src/trustpath/web/dist/
+.venv/
+web/node_modules/
+_site/
+reports/
+*.md.tmp
+.pytest_cache/

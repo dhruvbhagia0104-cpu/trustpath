@@ -1,0 +1,283 @@
+{
+ "tenant": {
+  "id": "7c1e2d3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+  "domain": "lumenlabs.onmicrosoft.com"
+ },
+ "subscriptions": [
+  {
+   "id": "6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17",
+   "name": "lumen-prod",
+   "management_group": "mg-lumen"
+  },
+  {
+   "id": "a93e7b10-4c5d-4f2e-9a18-7d6c5b4a3f29",
+   "name": "lumen-dev",
+   "management_group": "mg-lumen"
+  }
+ ],
+ "identities": [
+  {
+   "id": "3f2a9c1e-0d4b-4e8a-9b6f-1c2d3e4f5a61",
+   "name": "gh-web-deploy",
+   "kind": "managed_identity",
+   "federated_credentials": [
+    {
+     "name": "web-portal-main",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "audiences": [
+      "api://AzureADTokenExchange"
+     ],
+     "subject": "repo:lumen-labs/web-portal:ref:refs/heads/main"
+    }
+   ]
+  },
+  {
+   "id": "8b7c6d5e-4f3a-4b2c-9d1e-0f9e8d7c6b52",
+   "name": "gh-docs-publisher",
+   "kind": "app",
+   "federated_credentials": [
+    {
+     "name": "docs-site-main",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "audiences": [
+      "api://AzureADTokenExchange"
+     ],
+     "subject": "repo:lumen-labs/docs-site:ref:refs/heads/main"
+    }
+   ],
+   "graph_permissions": [
+    "Application.ReadWrite.All"
+   ]
+  },
+  {
+   "id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e83",
+   "name": "gh-infra-plan",
+   "kind": "app",
+   "federated_credentials": [
+    {
+     "name": "infra-live-pr",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "audiences": [
+      "api://AzureADTokenExchange"
+     ],
+     "subject": "repo:lumen-labs/infra-live:pull_request"
+    }
+   ]
+  },
+  {
+   "id": "d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f94",
+   "name": "gh-infra-apply",
+   "kind": "app",
+   "federated_credentials": [
+    {
+     "name": "infra-live-production",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "audiences": [
+      "api://AzureADTokenExchange"
+     ],
+     "subject": "repo:lumen-labs/infra-live:environment:production"
+    }
+   ]
+  },
+  {
+   "id": "e7f8a9b0-c1d2-4e3f-8a4b-5c6d7e8f9a05",
+   "name": "gh-data-runner",
+   "kind": "managed_identity",
+   "federated_credentials": [
+    {
+     "name": "data-pipeline-any-branch",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "audiences": [
+      "api://AzureADTokenExchange"
+     ],
+     "claimsMatchingExpression": {
+      "value": "claims['sub'] matches 'repo:lumen-labs/data-pipeline:ref:refs/heads/*'",
+      "languageVersion": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "f0a1b2c3-d4e5-4f6a-9b7c-8d9e0f1a2b16",
+   "name": "gh-mobile-release",
+   "kind": "managed_identity",
+   "federated_credentials": [
+    {
+     "name": "mobile-app-tags",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "audiences": [
+      "api://AzureADTokenExchange"
+     ],
+     "claimsMatchingExpression": {
+      "value": "claims['sub'] matches 'repo:lumen-labs/mobile-app:ref:refs/tags/v*'",
+      "languageVersion": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "0a9b8c7d-6e5f-4a3b-8c2d-1e0f9a8b7c27",
+   "name": "gh-platform-bootstrap",
+   "kind": "app",
+   "federated_credentials": [
+    {
+     "name": "platform-env",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "audiences": [
+      "api://AzureADTokenExchange"
+     ],
+     "subject": "repo_owner:lumen-labs:environment:platform"
+    }
+   ]
+  },
+  {
+   "id": "1b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d38",
+   "name": "gh-billing-deploy",
+   "kind": "managed_identity",
+   "federated_credentials": [
+    {
+     "name": "billing-production",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "audiences": [
+      "api://AzureADTokenExchange"
+     ],
+     "subject": "repo:lumen-labs/billing-api:environment:production"
+    }
+   ]
+  }
+ ],
+ "role_assignments": [
+  {
+   "principal_id": "3f2a9c1e-0d4b-4e8a-9b6f-1c2d3e4f5a61",
+   "role": "Contributor",
+   "scope": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-web-prod"
+  },
+  {
+   "principal_id": "8b7c6d5e-4f3a-4b2c-9d1e-0f9e8d7c6b52",
+   "role": "Storage Blob Data Contributor",
+   "scope": "/subscriptions/a93e7b10-4c5d-4f2e-9a18-7d6c5b4a3f29/resourceGroups/rg-docs-dev/providers/Microsoft.Storage/storageAccounts/stdocsdev"
+  },
+  {
+   "principal_id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e83",
+   "role": "Owner",
+   "scope": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17"
+  },
+  {
+   "principal_id": "d4e5f6a7-b8c9-4d0e-9f1a-2b3c4d5e6f94",
+   "role": "Owner",
+   "scope": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17"
+  },
+  {
+   "principal_id": "e7f8a9b0-c1d2-4e3f-8a4b-5c6d7e8f9a05",
+   "role": "Storage Blob Data Owner",
+   "scope": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-data-prod/providers/Microsoft.Storage/storageAccounts/stdatalakeprod"
+  },
+  {
+   "principal_id": "e7f8a9b0-c1d2-4e3f-8a4b-5c6d7e8f9a05",
+   "role": "Key Vault Secrets User",
+   "scope": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-data-prod/providers/Microsoft.KeyVault/vaults/kv-data-prod"
+  },
+  {
+   "principal_id": "f0a1b2c3-d4e5-4f6a-9b7c-8d9e0f1a2b16",
+   "role": "AcrPush",
+   "scope": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-platform-prod/providers/Microsoft.ContainerRegistry/registries/acrlumenprod"
+  },
+  {
+   "principal_id": "0a9b8c7d-6e5f-4a3b-8c2d-1e0f9a8b7c27",
+   "role": "User Access Administrator",
+   "scope": "/providers/Microsoft.Management/managementGroups/mg-lumen"
+  },
+  {
+   "principal_id": "1b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d38",
+   "role": "AcrPush",
+   "scope": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-platform-prod/providers/Microsoft.ContainerRegistry/registries/acrlumenprod"
+  },
+  {
+   "principal_id": "1b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d38",
+   "role": "Website Contributor",
+   "scope": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-billing-prod/providers/Microsoft.Web/sites/app-billing-prod"
+  }
+ ],
+ "resources": [
+  {
+   "id": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-web-prod/providers/Microsoft.Web/sites/app-web-prod",
+   "name": "app-web-prod",
+   "type": "Microsoft.Web/sites",
+   "tags": {
+    "env": "prod"
+   }
+  },
+  {
+   "id": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-web-prod/providers/Microsoft.KeyVault/vaults/kv-web-prod",
+   "name": "kv-web-prod",
+   "type": "Microsoft.KeyVault/vaults",
+   "tags": {
+    "env": "prod"
+   }
+  },
+  {
+   "id": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-web-prod/providers/Microsoft.Storage/storageAccounts/stwebprod",
+   "name": "stwebprod",
+   "type": "Microsoft.Storage/storageAccounts",
+   "tags": {
+    "env": "prod"
+   }
+  },
+  {
+   "id": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-data-prod/providers/Microsoft.Storage/storageAccounts/stdatalakeprod",
+   "name": "stdatalakeprod",
+   "type": "Microsoft.Storage/storageAccounts",
+   "tags": {
+    "env": "prod"
+   }
+  },
+  {
+   "id": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-data-prod/providers/Microsoft.KeyVault/vaults/kv-data-prod",
+   "name": "kv-data-prod",
+   "type": "Microsoft.KeyVault/vaults",
+   "tags": {
+    "env": "prod"
+   }
+  },
+  {
+   "id": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-platform-prod/providers/Microsoft.ContainerRegistry/registries/acrlumenprod",
+   "name": "acrlumenprod",
+   "type": "Microsoft.ContainerRegistry/registries",
+   "tags": {
+    "env": "prod"
+   }
+  },
+  {
+   "id": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-platform-prod/providers/Microsoft.ContainerService/managedClusters/aks-lumen-prod",
+   "name": "aks-lumen-prod",
+   "type": "Microsoft.ContainerService/managedClusters",
+   "tags": {
+    "env": "prod"
+   }
+  },
+  {
+   "id": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-billing-prod/providers/Microsoft.Web/sites/app-billing-prod",
+   "name": "app-billing-prod",
+   "type": "Microsoft.Web/sites",
+   "tags": {
+    "env": "prod"
+   }
+  },
+  {
+   "id": "/subscriptions/6f1c2a54-9e3b-4d7a-8c21-0b5e9f4d3a17/resourceGroups/rg-billing-prod/providers/Microsoft.Sql/servers/sql-billing-prod",
+   "name": "sql-billing-prod",
+   "type": "Microsoft.Sql/servers",
+   "tags": {
+    "env": "prod"
+   }
+  },
+  {
+   "id": "/subscriptions/a93e7b10-4c5d-4f2e-9a18-7d6c5b4a3f29/resourceGroups/rg-docs-dev/providers/Microsoft.Storage/storageAccounts/stdocsdev",
+   "name": "stdocsdev",
+   "type": "Microsoft.Storage/storageAccounts",
+   "tags": {
+    "env": "dev"
+   }
+  }
+ ]
+}

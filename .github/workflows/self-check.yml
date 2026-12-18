@@ -1,0 +1,23 @@
+# Dogfooding: does a PR to this repo open a path into the (demo) Azure tenant?
+name: trustpath self-check
+
+on:
+  pull_request:
+    paths: [".github/workflows/**"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  paths:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          azure-snapshot: examples/azure-demo.json
+          repo-meta: examples/repo-meta.json
+          fail-on: critical

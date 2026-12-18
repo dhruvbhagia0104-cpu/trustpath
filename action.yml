@@ -1,0 +1,72 @@
+name: trustpath
+description: Flag pull requests that open a new path from GitHub Actions into Azure (OIDC federated credentials).
+branding:
+  icon: git-pull-request
+  color: red
+
+inputs:
+  azure-snapshot:
+    description: Path to an Azure snapshot JSON produced by `trustpath collect azure`
+    required: true
+  repo-meta:
+    description: Optional JSON with visibility, branch_protection and environments for this repository
+    required: false
+    default: ""
+  fail-on:
+    description: Fail when a new path is at least this severe (critical | high | medium | low | never)
+    required: false
+    default: critical
+  comment:
+    description: Post / update a PR comment
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install trustpath
+      shell: bash
+      run: python -m pip install --disable-pip-version-check -q "${{ github.action_path }}"
+
+    - name: Compare attack paths before and after this PR
+      id: scan
+      shell: bash
+      env:
+        BASE: ${{ github.event.pull_request.base.ref }}
+        AZURE: ${{ inputs.azure-snapshot }}
+        META: ${{ inputs.repo-meta }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        OWNER: ${{ github.repository_owner }}
+        REPO: ${{ github.event.repository.name }}
+      run: |
+        set +e
+        git fetch --no-tags --depth=100 origin "$BASE" >/dev/null 2>&1
+        args=(pr --base "origin/$BASE" --head HEAD --azure "$AZURE" --org "$OWNER" --repo-name "$REPO"
+              --fail-on "$FAIL_ON" --markdown "$RUNNER_TEMP/trustpath.md" --json "$RUNNER_TEMP/trustpath.json")
+        [ -n "$META" ] && args+=(--meta "$META")
+        trustpath "${args[@]}"
+        echo "rc=$?" >> "$GITHUB_OUTPUT"
+        cat "$RUNNER_TEMP/trustpath.md" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+             --jq '.[] | select(.body | startswith("<!-- trustpath-report -->")) | .id' | head -1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/trustpath.md" >/dev/null
+        else
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/trustpath.md"
+        fi
+
+    - name: Enforce fail-on
+      shell: bash
+      run: exit ${{ steps.scan.outputs.rc }}

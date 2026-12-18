@@ -1,0 +1,6 @@
+{
+  "visibility": "public",
+  "default_branch": "main",
+  "branch_protection": {"main": {"required_reviews": 1}},
+  "environments": {}
+}
